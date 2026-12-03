@@ -1,4 +1,4 @@
 Flask
 pyTelegramBotAPI
-google-generativeai
+google-genai
 Pillow
