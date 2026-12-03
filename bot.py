@@ -42,7 +42,7 @@ def handle_photo(message):
                     ],
                 }
             ],
-            model="llama-3.2-11b-vision-preview",
+            model="llama-3.2-90b-vision-preview",
         )
         bot.reply_to(message, chat_completion.choices[0].message.content)
     except Exception as e:
@@ -59,7 +59,7 @@ def handle_text(message):
                     "content": f"Bu qaysi kino? Kino nomini va YouTube treyler havolasini topib ber: {message.text}",
                 }
             ],
-            model="llama-3.1-8b-instant",
+            model="llama3-70b-8192",
         )
         bot.reply_to(message, chat_completion.choices[0].message.content)
     except Exception as e:
