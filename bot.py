@@ -7,7 +7,7 @@ import io
 
 # --- SOZLAMALAR ---
 TELEGRAM_TOKEN = "9163469341:AAHIBV8CpDg2Gp3XM3kCnYFBYQgi3biQJMw"
-GEMINI_API_KEY = "AQ.Ab8RN6Kogmecr0SBmTpiVMXULh9BL..."
+GEMINI_API_KEY = "AQ.Ab8RN6Kogmecr0SBmTpiVMXULh9BLjHi9y8oAL9HzsvzdiifPA"
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 genai.configure(api_key=GEMINI_API_KEY)
