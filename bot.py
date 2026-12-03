@@ -1,27 +1,58 @@
 import os
 import telebot
 from flask import Flask, request
-import google.generativeai as genai
+from google import genai
 from PIL import Image
 import io
 
 # --- SOZLAMALAR ---
-TELEGRAM_TOKEN = "9163469341:AAHIBV8CpDg2Gp3XM3kCnYFBYQgi3biQJMw"
-GEMINI_API_KEY = "AQ.Ab8RN6Kogmecr0SBmTpiVMXULh9BLjHi9y8oAL9HzsvzdiifPA"
+# BU YERGA O'ZINGIZNING HAQIQIY KALITLARINGIZNI YOZING:
+TELEGRAM_TOKEN = "SIZNING_TELEGRAM_TOKENINGIZ"
+GEMINI_API_KEY = "SIZNING_GEMINI_API_KEYINGIZ"
 
+# Bot va Gemini mijozini ishga tushirish
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel('gemini-1.5-flash')
-
+client = genai.Client(api_key=GEMINI_API_KEY)
 app = Flask(__name__)
 
-SYSTEM_PROMPT = """
-Sen kino bo'yicha mutaxassissan. 
-1. Agar foydalanuvchi rasm tashlasa yoki kino nomini yozsa, o'sha kinoni aniqlang.
-2. Kinoning nomini, chiqqan yilini va qisqacha mazmunini O'ZBEK TILIDA yozing.
-3. Har doim kinoning YouTube'dagi treyleriga yoki to'liq versiyasiga havola (link) bering. Havolani shunday formatda yozing: [Kino nomi YouTube'da](https://www.youtube.com/results?search_query=Kino+nomi+treyler)
-4. Agar kino topilmasa, "Kechirasiz, bunday kino topilmadi" deb javob bering.
-"""
+# --- BOT BUYRUQLARI ---
+
+@bot.message_handler(commands=['start', 'help'])
+def send_welcome(message):
+    bot.reply_to(message, "Salom! Men Kino tanish botiman. Menga kino nomini yozing yoki kino rasmini tashlang, men uni topishga harakat qilaman.")
+
+@bot.message_handler(content_types=['photo'])
+def handle_photo(message):
+    bot.send_chat_action(message.chat.id, 'typing')
+    try:
+        # Rasmni yuklab olish
+        file_info = bot.get_file(message.photo[-1].file_id)
+        downloaded_file = bot.download_file(file_info.file_path)
+        image = Image.open(io.BytesIO(downloaded_file))
+
+        # Gemini orqali rasmni tahlil qilish
+        response = client.models.generate_content(
+            model='gemini-1.5-flash',
+            contents=["Bu qaysi kino? Kino nomini aniqla va YouTube'dagi treyler havolasini yozib ber.", image]
+        )
+        bot.reply_to(message, response.text)
+    except Exception as e:
+        bot.reply_to(message, f"Rasmni o'qishda xatolik yuz berdi: {e}")
+
+@bot.message_handler(content_types=['text'])
+def handle_text(message):
+    bot.send_chat_action(message.chat.id, 'typing')
+    try:
+        # Gemini orqali matnni tahlil qilish
+        response = client.models.generate_content(
+            model='gemini-1.5-flash',
+            contents=f"Quyidagi matnda qaysi kino nazarda tutilgan? Kino nomini aniqla va YouTube'dagi treyler havolasini topib ber: {message.text}"
+        )
+        bot.reply_to(message, response.text)
+    except Exception as e:
+        bot.reply_to(message, f"Xatolik yuz berdi: {e}")
+
+# --- WEBHOOK SOZLAMALARI ---
 
 @app.route('/')
 def health():
@@ -37,44 +68,15 @@ def webhook():
     else:
         return '', 403
 
-@bot.message_handler(commands=['start', 'help'])
-def send_welcome(message):
-    bot.reply_to(message, "Salom! Men Kino Botman. Menga kino rasmini tashlang yoki kino nomini yozing, men topib, YouTube havolasini beraman!")
-
-@bot.message_handler(content_types=['photo'])
-def handle_photo(message):
-    bot.send_chat_action(message.chat.id, 'typing')
-    try:
-        file_info = bot.get_file(message.photo[-1].file_id)
-        downloaded_file = bot.download_file(file_info.file_path)
-        image = Image.open(io.BytesIO(downloaded_file))
-        
-        response = model.generate_content([SYSTEM_PROMPT, image])
-        bot.reply_to(message, response.text, parse_mode='Markdown')
-    except Exception as e:
-        bot.reply_to(message, f"Rasmni o'qishda xatolik: {e}")
-
-@bot.message_handler(content_types=['text'])
-def handle_text(message):
-    bot.send_chat_action(message.chat.id, 'typing')
-    try:
-        response = model.generate_content([SYSTEM_PROMPT, message.text])
-        bot.reply_to(message, response.text, parse_mode='Markdown')
-    except Exception as e:
-        bot.reply_to(message, f"Xatolik: {e}")
-
-# --- WEBHOOK O'RNATISH ---
 def setup_webhook():
     render_url = os.environ.get("RENDER_EXTERNAL_URL")
     if render_url:
         webhook_url = f"{render_url}/{TELEGRAM_TOKEN}"
         bot.remove_webhook()
         bot.set_webhook(url=webhook_url)
-        print(f"Webhook: {webhook_url}")
+        print(f"Webhook o'rnatildi: {webhook_url}")
 
-with app.app_context():
-    setup_webhook()
-
+# Render'da ishga tushganda webhookni sozlash
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    setup_webhook()
+    app.run(host="0.0.0.0", port=int(os.environ.get('PORT', 5000)))
