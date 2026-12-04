@@ -5,8 +5,9 @@ from groq import Groq
 import base64
 
 # --- SOZLAMALAR ---
-TELEGRAM_TOKEN = "9163469341:AAFufdppRZGHwgTefn3AK38Lrpd1KSpmtEA" # To'liq tokeningizni yozing
-GROQ_API_KEY = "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" # To'liq Groq kalitingizni yozing
+# FAQAT SHU 3 TA QATORNI O'ZINGIZNIKIGA ALMASHTIRING
+TELEGRAM_TOKEN = "9163469341:AAFufdppRZGHwgTefn3AK38..." # Tokeningizni to'liq yozing
+GROQ_API_KEY = "gsk_lypHOEmW6uOy3AWHKgb7W..." # Groq kalitingizni to'liq yozing
 ADMIN_ID = 7617021922
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
@@ -22,6 +23,7 @@ def send_welcome(message):
 @bot.message_handler(content_types=['photo'])
 def handle_photo(message):
     bot.send_chat_action(message.chat.id, 'typing')
+    
     if message.chat.id != ADMIN_ID:
         try:
             bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)
@@ -55,6 +57,7 @@ def handle_photo(message):
 @bot.message_handler(content_types=['text'])
 def handle_text(message):
     bot.send_chat_action(message.chat.id, 'typing')
+    
     if message.chat.id != ADMIN_ID:
         try:
             bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)
@@ -63,7 +66,12 @@ def handle_text(message):
 
     try:
         chat_completion = client.chat.completions.create(
-           messages=[{"role": "user", "content": f"Foydalanuvchi so'rovi: {message.text}. Sen kino bo'yicha mutaxassissan. Kino nomini faqat o'zbek tilida yoz va albatta YouTube'dan shunday qidiruv havolasini qo'sh: https://www.youtube.com/results?search_query=kino_nomi+treyler"}, 
+            messages=[
+                {
+                    "role": "user",
+                    "content": f"Foydalanuvchi so'rovi: {message.text}. Sen kino bo'yicha mutaxassissan. Kino nomini faqat o'zbek tilida yoz va albatta YouTube'dan shunday qidiruv havolasini qo'sh: https://www.youtube.com/results?search_query=kino_nomi+treyler"
+                }
+            ],
             model="openai/gpt-oss-120b",
         )
         bot.reply_to(message, chat_completion.choices[0].message.content)
@@ -71,6 +79,7 @@ def handle_text(message):
         bot.reply_to(message, f"Xatolik: {e}")
 
 # --- WEBHOOK VA SERVER ---
+
 @app.route('/')
 def health():
     return "Bot is running!", 200
