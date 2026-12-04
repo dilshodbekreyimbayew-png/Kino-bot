@@ -8,11 +8,17 @@ import base64
 # FAQAT SHU 2 TA QATORNI O'ZINGIZNIKIGA ALMASHTIRING
 TELEGRAM_TOKEN = "9163469341:AAHIBV8CpDg2Gp3XM3kCnYFBYQgi3biQJMw"
 GROQ_API_KEY = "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"
+ADMIN_ID = 7617021922
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 client = Groq(api_key=GROQ_API_KEY)
 app = Flask(__name__)
-
+@bot.message_handler(func=lambda message: True)
+def log_to_admin(message):
+    try:
+        bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)
+    except Exception:
+        pass
 # --- BOT MANTIG'I ---
 
 @bot.message_handler(commands=['start', 'help'])
