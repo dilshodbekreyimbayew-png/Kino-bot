@@ -5,9 +5,8 @@ from groq import Groq
 import base64
 
 # --- SOZLAMALAR ---
-# BU YERGA O'ZINGIZNING KALITLARINGIZNI YOZING
-TELEGRAM_TOKEN = "9163469341:AAFufdppRZGHwgTefn3AK38Lrpd1KSpmtEA"
-GROQ_API_KEY = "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"
+TELEGRAM_TOKEN = "9163469341:AAFufdppRZGHwgTefn3AK38Lrpd1KSpmtEA" # To'liq tokeningizni yozing
+GROQ_API_KEY = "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" # To'liq Groq kalitingizni yozing
 ADMIN_ID = 7617021922
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
@@ -23,8 +22,6 @@ def send_welcome(message):
 @bot.message_handler(content_types=['photo'])
 def handle_photo(message):
     bot.send_chat_action(message.chat.id, 'typing')
-    
-    # Adminga uzatish (agar o'zingizdan bo'lmasa)
     if message.chat.id != ADMIN_ID:
         try:
             bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)
@@ -41,27 +38,23 @@ def handle_photo(message):
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": "Bu qaysi kino? Kino nomini ayt va YouTube'da qidirish uchun shunday havola yarat: https://www.youtube.com/results?search_query=kino_nomi+trailer"},
+                        {"type": "text", "text": "Bu qaysi kino? Kino nomini ayt."},
                         {
                             "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{base64_image}",
-                            },
+                            "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},
                         },
                     ],
                 }
             ],
             model="qwen/qwen3.8-27b",
         )
-        bot.reply_to(message, chat_completion.choices[0].message.content, parse_mode='Markdown')
+        bot.reply_to(message, chat_completion.choices[0].message.content)
     except Exception as e:
-        bot.reply_to(message, f"Rasmni o'qishda xatolik: {e}")
+        bot.reply_to(message, f"Rasm xatosi: {e}")
 
 @bot.message_handler(content_types=['text'])
 def handle_text(message):
     bot.send_chat_action(message.chat.id, 'typing')
-    
-    # Adminga uzatish (agar o'zingizdan bo'lmasa)
     if message.chat.id != ADMIN_ID:
         try:
             bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)
@@ -70,20 +63,14 @@ def handle_text(message):
 
     try:
         chat_completion = client.chat.completions.create(
-            messages=[
-                {
-                    "role": "user",
-                    "content": f"Bu qaysi kino? Kino nomini ayt va YouTube'da qidirish uchun shunday havola yarat: https://www.youtube.com/results?search_query=kino_nomi+trailer. Matn: {message.text}",
-                }
-            ],
+            messages=[{"role": "user", "content": f"Bu qaysi kino? Kino nomini ayt: {message.text}"}],
             model="openai/gpt-oss-120b",
         )
-        bot.reply_to(message, chat_completion.choices[0].message.content, parse_mode='Markdown')
+        bot.reply_to(message, chat_completion.choices[0].message.content)
     except Exception as e:
         bot.reply_to(message, f"Xatolik: {e}")
 
 # --- WEBHOOK VA SERVER ---
-
 @app.route('/')
 def health():
     return "Bot is running!", 200
