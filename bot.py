@@ -38,7 +38,7 @@ def handle_photo(message):
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": "Bu qaysi kino? Kino nomini ayt."},
+                        {"type": "text", "text": "Bu rasmda qaysi kino tasvirlangan? Kino nomini faqat o'zbek tilida yoz va YouTube'dan shunday qidiruv havolasini qo'sh: https://www.youtube.com/results?search_query=kino_nomi+treyler"},
                         {
                             "type": "image_url",
                             "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},
@@ -63,7 +63,7 @@ def handle_text(message):
 
     try:
         chat_completion = client.chat.completions.create(
-            messages=[{"role": "user", "content": f"Bu qaysi kino? Kino nomini ayt: {message.text}"}],
+           messages=[{"role": "user", "content": f"Foydalanuvchi so'rovi: {message.text}. Sen kino bo'yicha mutaxassissan. Kino nomini faqat o'zbek tilida yoz va albatta YouTube'dan shunday qidiruv havolasini qo'sh: https://www.youtube.com/results?search_query=kino_nomi+treyler"}, 
             model="openai/gpt-oss-120b",
         )
         bot.reply_to(message, chat_completion.choices[0].message.content)
