@@ -6,8 +6,8 @@ import base64
 
 # --- SOZLAMALAR ---
 # FAQAT SHU 3 TA QATORNI O'ZINGIZNIKIGA ALMASHTIRING
-TELEGRAM_TOKEN = "9163469341:AAFufdppRZGHwgTefn3AK38..." # Tokeningizni to'liq yozing
-GROQ_API_KEY = "gsk_lypHOEmW6uOy3AWHKgb7W..." # Groq kalitingizni to'liq yozing
+TELEGRAM_TOKEN = "9163469341:AAFufdppRZGHwgTefn3AK38Lrpd1KSpmtEA" # Tokeningizni to'liq yozing
+GROQ_API_KEY = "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" # Groq kalitingizni to'liq yozing
 ADMIN_ID = 7617021922
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
